@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fc">
+<title>弦间 · 3D 吉他练习室</title>
+<style>/*styles*/</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 44 46" aria-hidden="true"><defs><linearGradient id="violet" x2=".8" y2="1"><stop stop-color="#9b77ff"/><stop offset="1" stop-color="#6136ef"/></linearGradient></defs><path fill="url(#violet)" d="M22 1C12 1 1 5 1 15c0 9 10 24 17 29 2 1.6 6 1.6 8 0 7-5 17-20 17-29C43 5 32 1 22 1Z"/><g stroke="white" stroke-width="3.5" stroke-linecap="round" transform="rotate(25 22 21)"><path d="M12 19v6m6-12v17M24 9v20m6-14v7"/></g></svg>
+    <strong>弦间</strong><span class="brandSub">3D 吉他练习室</span>
+  </div>
+  <nav><button data-open="library" aria-label="曲谱库"><i data-icon="library"></i><span>曲谱库</span></button><button data-open="help" aria-label="使用指南"><i data-icon="help"></i><span>使用指南</span></button><b class="sep"></b><button class="icon" data-open="settings" aria-label="练习设置" title="练习设置"><i data-icon="settings"></i></button></nav>
+</div></header>
+<main class="wrap" id="studio">
+ <section class="lesson">
+  <button class="song" data-open="library" aria-label="选择曲目">
+   <span id="cover"></span>
+   <span class="track"><span class="titleLine"><strong id="title"></strong><i data-icon="down"></i></span>
+   <span class="details"><span id="artist"></span><b></b><span id="songKey"></span><b></b><span id="meter"></span><b></b><span class="tempo"><i data-icon="music"></i><span id="bpm"></span></span></span></span>
+  </button>
+  <div class="tabs" aria-label="练习模式">
+   <button id="autoMode" aria-pressed="true"><i data-icon="playCircle"></i>整曲播放</button>
+   <button id="stepMode" aria-pressed="false"><i data-icon="stepMode"></i>逐音练习</button>
+  </div>
+ </section>
+ <section class="player card" id="player">
+  <div class="stage" id="stage">
+   <canvas aria-label="可旋转的 3D 吉他。拖动旋转，按住 Shift 滚动缩放"></canvas>
+   <div class="labels" aria-hidden="true"><b class="finger"></b><b class="pick"></b></div>
+   <div class="viewbar">
+    <div>
+     <div class="anchor"><button class="glass" id="viewBtn" aria-expanded="false"><i data-icon="box"></i><span id="viewName">指板视角</span><i data-icon="down"></i></button>
+      <div id="views" class="menu" hidden></div>
+     </div>
+     <button class="glass" id="hands" aria-pressed="false"><i data-icon="hand"></i><span>双手演示</span></button>
+    </div>
+    <div>
+     <div class="glass zoomTools"><button id="zoomOut" class="icon" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button><b class="sep"></b><button id="zoomIn" class="icon" aria-label="放大" title="放大"><i data-icon="plus"></i></button></div>
+     <button id="reset" class="glass icon" title="重置视角" aria-label="重置视角"><i data-icon="reset"></i></button>
+     <button id="expand" class="glass icon" title="放大练习区" aria-label="放大练习区"><i data-icon="expand"></i></button>
+    </div>
+   </div>
+   <span class="flatText">2D 指板 · 设备未启用 WebGL</span>
+   <div class="hints">
+    <strong id="pitch"></strong><span id="address"></span><b class="sep"></b>
+    <span class="digit"><span>左手</span><b id="lf"></b><strong id="leftName"></strong></span>
+    <span class="digit"><span>右手</span><b id="rf"></b><strong id="rightName"></strong></span>
+   </div>
+   <div class="guide"><i data-icon="rotate"></i>拖动旋转</div>
+  </div>
+  <div class="transport">
+   <div class="timeline"><time id="now">00:00</time><input type="range" id="seek" min="0" max="100" step=".001" value="0" aria-label="播放进度"><time id="duration"></time></div>
+   <div class="controls">
+    <div class="tools">
+     <div class="anchor"><button id="speed" aria-expanded="false" aria-label="播放速度"><i data-icon="speed"></i><span id="speedText">1.0×</span><i data-icon="down"></i></button><div id="rates" class="menu" hidden></div></div>
+     <button id="metronome" class="icon" aria-pressed="false" title="节拍器" aria-label="节拍器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" stroke-linecap="round"><path d="M13.2 3h-3.1L4 21h15l-1.7-6.1M7 15h7M10.5 18 20 4"/><path stroke-width="3.9" d="m16.2 9 .8-1.3"/></svg></button>
+     <button id="loop" class="icon" aria-pressed="false" title="循环播放" aria-label="循环播放"><i data-icon="loop"></i></button>
+    </div>
+    <div id="upcoming"></div>
+    <div class="playback">
+     <button class="icon" id="prev" title="上一个音（←）" aria-label="上一个音"><i data-icon="prev"></i></button>
+     <button id="play" aria-label="播放" title="播放（空格）"><i data-icon="play"></i></button>
+     <button class="icon" id="next" title="下一个音（→）" aria-label="下一个音"><i data-icon="next"></i></button>
+    </div>
+    <div class="volume"><button id="sound" class="icon" title="静音" aria-label="静音"><i data-icon="sound"></i></button><input type="range" min="0" max="100" value="75" id="volume" aria-label="音量"></div>
+   </div>
+   <div class="stepTip" hidden><span id="stepText"></span><span class="hotkeys">用左右方向键逐音切换，按空格重听</span></div>
+  </div>
+ </section>
+ <section class="sheet card">
+  <div class="sheetTop">
+   <div><i data-icon="score"></i><h2>六线谱</h2><span id="position"></span></div>
+   <div>
+    <label class="check"><input id="follow" type="checkbox" checked><span></span>自动跟随</label>
+    <b class="sep"></b>
+    <button class="icon" id="backPage" aria-label="上一页"><i data-icon="left"></i></button><button class="icon" id="forwardPage" aria-label="下一页"><i data-icon="right"></i></button>
+   </div>
+  </div>
+  <div class="paper"><div class="strings"><span>e</span><span>B</span><span>G</span><span>D</span><span>A</span><span>E</span></div><div id="staff"></div></div>
+ </section>
+</main>
+<dialog id="library">
+ <div class="dialogTitle"><h2>曲谱库</h2><button class="close icon" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <label class="search"><i data-icon="search"></i><input type="search" placeholder="搜索曲名或作者" id="search" autocomplete="off"></label>
+ <div id="filters"><button aria-pressed="true">全部</button><button>乐曲</button><button>音阶</button></div>
+ <div id="list"></div>
+</dialog>
+<dialog id="settings">
+ <div class="dialogTitle"><h2>练习设置</h2><button class="close icon" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <label class="switchRow">显示品位数字<input type="checkbox" id="numbers" checked></label>
+ <label class="switchRow">显示谱下音名<input type="checkbox" id="showPitch" checked></label>
+ <label class="switchRow">显示右手拨弦标记<input type="checkbox" id="plucking" checked></label>
+ <label class="switchRow">节拍器音量<input type="range" id="tickVol" value="45" min="0" max="100"></label>
+ <button class="restore" id="restore">恢复默认设置</button>
+</dialog>
+<dialog id="help">
+ <div class="dialogTitle"><h2>使用指南</h2><button class="close icon" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <article>
+  <h3>先认弦，再找品</h3><p>按六线谱的顺序看，最上方是最细的 1 弦，最下方是最粗的 6 弦。六线谱上的数字表示品位，0 代表空弦。左手指尖靠近目标品丝，注意别压在金属丝上。</p>
+  <h3>左右手怎么配合</h3><p><b class="purple">紫色圆点</b>指示左手的位置，1 到 4 依次代表食指、中指、无名指和小指。<b class="orange">橙色圆点</b>标记右手拨弦，p、i、m、a 依次代表拇指、食指、中指和无名指。「双手演示」默认开启，关闭后可以单独查看指板。</p>
+  <h3>跟着节奏练习</h3><p>点击谱上的数字跳到对应音符。「逐音练习」会停在当前音，按 <kbd>←</kbd> <kbd>→</kbd> 切换，按 <kbd>空格</kbd> 重听。「整曲播放」下按空格播放或暂停。还能调速、开启节拍器和整曲循环。</p>
+  <h3>换个角度看</h3><p>拖动吉他旋转，双指捏合或按住 Shift 滚动缩放，按住 Shift 拖动平移。切换到左右手近景可自动跟随示范，点击复位图标回到默认角度。</p>
+  <footer>标准调弦 E₂ A₂ D₃ G₃ B₃ E₄ · 单音教学编配<br>音色取自 Meta Open Sound 钢弦吉他采样（CC0）。<br>手部模型和纹理改编自 MakeHuman / MPFB（CC0）。</footer>
+ </article>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<!--credits-->
+<script>/*bundle*/</script>
+</body></html>
