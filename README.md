@@ -2,9 +2,11 @@
 
 跟着立体指板和同步六线谱练习吉他。选一首曲子完整跟弹，或停在任意一个音，旋转视角看清左手按哪一品、右手用哪根手指拨弦。
 
+**[在线打开 3D 吉他练习室](https://cyberelf.github.io/guitar-studio/)** · 无需登录或下载，打开后点击播放即可听到示范。
+
 ![《欢乐颂》双手演示。左手小指按住三弦四品，右手食指拨弦。](docs/fretboard.png)
 
-## 直接练习
+## 离线练习
 
 [下载单文件离线版](https://github.com/cyberelf/guitar-studio/raw/refs/heads/main/dist/index.html) · [下载完整项目 ZIP](https://github.com/cyberelf/guitar-studio/archive/refs/heads/main.zip)
 
@@ -28,6 +30,8 @@ npm ci
 npm test
 npm run build
 ```
+
+GitHub Pages 从 `gh-pages` 分支的根目录发布。更新网站时，将构建好的 [dist/index.html](dist/index.html) 同步到该分支的根目录，并保留 `.nojekyll`。
 
 - [src/music.js](src/music.js) 定义曲目、小节和指法。音符采用科学音高记号，可用 @ 指定琴弦，用 / 指定拍数。标准调弦是从低到高 E2、A2、D3、G3、B3、E4。增加音符时需在 assets/notes 中提供对应琴弦与音高的录音。
 - [src/guitar.js](src/guitar.js)、[src/materials.js](src/materials.js)、[src/hands.js](src/hands.js) 和 [src/view.js](src/view.js) 生成琴体、材质、双手姿态和交互镜头。品位按十二平均律下的弦长比例定位。
