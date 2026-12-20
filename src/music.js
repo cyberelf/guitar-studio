@@ -29,20 +29,31 @@ const catalog=[
  ['G 大调音阶','上行与下行','G 大调',4,72,'音阶',2,'G2 A2 B2 C3 | D3 E3 F#3 G3 | A3 B3 C4 D4 | E4 F#4 G4/2 | G4 F#4 E4 D4 | C4 B3 A3 G3 | F#3 E3 D3 C3 | B2 A2 G2/2'],
  ['E 小调五声音阶','开放把位','E 小调',4,80,'音阶',1,'E2 G2 A2 B2 | D3 E3 G3 A3 | B3 D4 E4 G4 | G4 E4 D4 B3 | A3 G3 E3 D3 | B2 A2 G2 E2']
 ];
-function parse([title,artist,key,meter,bpm,level,art,score,style,{aliases=[],focus,unit=4,chords=[]}={}]){
+function parse([title,artist,key,meter,bpm,level,art,score,style,options={}]){
+ const step=style==='arp'||style==='alternate'?(options.unit??4)/8:1;
+ return buildSong({title,artist,key,meter,bpm,level,art,style,...options},score.split('|'),step);
+}
+export function buildSong({title,artist,key,meter,bpm,level,art,style,aliases=[],focus,unit=4,chords=[]},lines,step=1){
  const bars=[],notes=[];let total=0,alternate=0;
- const step=style==='arp'||style==='alternate'?unit/8:1;
- score.split('|').forEach((line,bar)=>{
+ lines.forEach((line,bar)=>{
    const start=total;
-   const seq=line.trim().split(/\s+/).map(token=>{
-     const [word,beats=1]=token.split('/'), [note,digit]=word.split(':'), [name,pin]=note.split('@'), pitch=midi(name);
+   const seq=line.trim().split(/\s+/).map((token,i)=>{
+     const where='第 '+(bar+1)+' 小节第 '+(i+1)+' 音';
+     const match=/^([A-G]#?\d)(?:@([1-6]))?(?::([0-4]))?(?:~([pima]))?(?:\/(\d+(?:\.\d+)?|\.\d+))?$/.exec(token);
+     if(!match)throw new Error(where+'格式有误，请参考 C4 或 B3@3:4~i/0.5');
+     const [,name,pin,digit,pluck,beats=1]=match,pitch=midi(name);
+     if(!pitches.includes(name.slice(0,-1)))throw new Error(where+'的音名无效');
      const string=Number(pin)||tuning.findIndex(x=>pitch>=x)+1;
      const open=tuning[string-1],fret=pitch-open;
+     if(!string||fret<0||fret>20)throw new Error(where+'超出指板范围，请检查音高和弦号（0–20 品）');
      // Shift to fifth position for notes above the fourth fret.
      const defaultFinger=style==='high'&&fret>=7?fret-6:fret<5?fret:Math.min(4,fret-4);
      const finger=digit?Number(digit):defaultFinger;
-     const pick=style!=='alternate'&&string>=4?'p':style==='arp'?['a','m','i'][string-1]:['i','m'][alternate++%2];
+     if((finger===0)!==(fret===0))throw new Error(where+'指法有误，空弦用 0，按弦用 1–4');
+     const defaultPick=style!=='alternate'&&string>=4?'p':style==='arp'?['a','m','i'][string-1]:['i','m'][alternate++%2];
+     const pick=pluck??defaultPick;
      const duration=Number(beats)*step;
+     if(duration<=0||duration>meter||!Number.isInteger(duration*4))throw new Error(where+'时值应为 0.25 拍的正整数倍，且不能超过一小节');
      const n={index:notes.length,pitch,name:pitchName(pitch),string,fret,finger,pick,sample:open+'-'+pitch,bar,beat:total-start,start:total,duration};
      total+=duration;notes.push(n);return n;
    });

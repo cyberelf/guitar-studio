@@ -26,7 +26,11 @@ nav button:first-child{color:var(--accent);font-weight:600}
 .sep{display:inline-block;width:1px;height:18px;background:#dee0e9;flex:none}
 nav .sep{margin-right:-11px}
 .lesson{padding:26px 0 23px}
-.song{gap:16px;text-align:left}
+.song{gap:16px;text-align:left;min-width:0}
+.track{min-width:0}
+#title,#artist,#songKey{overflow:hidden;text-overflow:ellipsis}
+#title{overflow-wrap:anywhere}
+.tabs,.tempo,#meter{flex:none}
 #cover,#cover svg{display:block;width:67px;height:67px;border-radius:13px}
 #cover{box-shadow:0 3px 7px #41346218}
 .titleLine{gap:9px;margin-bottom:7px}
@@ -123,12 +127,12 @@ input[type=checkbox]:checked{background:var(--accent)}
 input[type=checkbox]:checked:before{left:17px}
 .sheetTop .sep{margin:0 7px}
 .sheetTop button{width:29px;height:31px;border:1px solid var(--line);border-radius:8px}
-.paper{display:flex;padding:26px 2px 7px}
+.paper{overflow-x:auto;display:flex;padding:32px 2px 13px}
 .strings{display:grid;grid-template-rows:repeat(6,var(--gap));font-weight:500;margin-top:calc(var(--gap) * -.5);font-size:13px;line-height:var(--gap);color:#888c9f;width:29px;flex:none}
-#staff{display:flex;flex:1;align-self:flex-start}
+#staff{min-width:0;display:flex;flex:1;align-self:flex-start}
 .measure{flex:1;position:relative;height:calc(var(--gap) * 5 + 1px);border-left:1.5px solid #abaec2;background:repeating-linear-gradient(to bottom,#c5c7d5 0px,#c5c7d5 1px,transparent 1px,transparent var(--gap))}
 .measure:last-child{border-right:1.5px solid #abaec2}
-.barId{position:absolute;top:-30px;left:7px;color:#9899ae;font-size:13px}
+.barId{position:absolute;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;top:-30px;left:7px;color:#9899ae;font-size:13px}
 .current .barId{color:var(--accent);font-weight:650}
 .tabNote{position:absolute;top:-9px;bottom:-9px;border-radius:7px;transform:none!important}
 .tabNote:hover{background:#754bff0a}
@@ -138,7 +142,7 @@ input[type=checkbox]:checked:before{left:17px}
 .tabNote.active:after{content:'';position:absolute;top:-4px;bottom:-4px;border-left:2px solid #8455fcaa}
 .tabNote.active b,.tabNote:hover b{background:var(--accent);color:white;min-width:25px;height:25px;line-height:25px;border-radius:7px;z-index:1}
 .tabNote.active small{color:var(--accent);font-weight:680}
-.showPitch .paper{padding-bottom:27px}
+.showPitch .paper{padding-bottom:34px}
 body:not(.showPitch) .tabNote small{display:none}
 .expanded{overflow:hidden}
 .expanded .player{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;border:0;border-radius:0}
@@ -151,14 +155,31 @@ dialog::backdrop{background:#1a153c59;backdrop-filter:blur(4px)}
 .close{background:#f5f5fa;color:#666981}
 .search{background:#f5f5fa;border-radius:12px;gap:9px;padding:0 13px;color:var(--muted)}
 .search input{flex:1;background:none;border:none;outline:0;height:44px;font-size:16px;min-width:0;color:#333347}
-#filters{display:flex;gap:8px;margin:16px 0}
-#filters button,.restore{border-radius:10px;padding:8px 17px;background:#f6f6fa}
+#filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+#filters button,.restore{border-radius:10px;padding:8px 12px;background:#f6f6fa}
 #filters button[aria-pressed=true],.restore{background:#f0ebff;color:var(--accent)}
+#openImport,#chooseFile{border-radius:10px;color:var(--accent);background:#f0ebff;padding:9px 12px}
+#openImport{margin:0 12px 0 auto}
+#list>div{display:flex;align-items:center}
+#list .icon{color:var(--muted)}
+#list .icon:hover{color:#b33c4f;background:#fff1f2}
+#importSong p,#importSong details{color:#62667d;font-size:14px;line-height:1.65}
+#importSong summary{cursor:pointer;font-weight:600}
+#importSong details p{margin-top:7px}
+#importSong code{color:#5334aa}
+.fileTools{display:flex;align-items:center;gap:14px;margin:16px 0 12px;flex-wrap:wrap}
+.fileTools a,.fileTools button{font-size:14px;color:var(--accent);text-decoration:none}
+.fileTools a:hover{text-decoration:underline}
+#songText{width:100%;height:clamp(135px,26vh,235px);padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:inherit;background:#fafaff;resize:vertical;font:14px/1.55 ui-monospace,monospace;margin:0 0 9px}
+#importFeedback{margin:10px 0;min-height:23px;overflow-wrap:anywhere}
+#importSong .error{color:#b33c4f}
+#addSong{width:100%;border-radius:12px;padding:12px;color:white;background:var(--accent);font-weight:600}
+#addSong:hover:not(:disabled){background:#6036dd}
 #list{overflow-y:auto;max-height:49vh}
-#list button{width:100%;text-align:left;padding:10px;gap:13px;border-radius:12px;justify-content:flex-start}
-#list button:hover,#list button.chosen{background:#f6f3ff;color:var(--accent)}
-#list svg{flex:none;width:48px;height:48px;border-radius:9px}
-#list button span{white-space:normal;min-width:0}
+#list .songItem{min-width:0;width:100%;text-align:left;padding:10px;gap:13px;border-radius:12px;justify-content:flex-start}
+#list .songItem:hover,#list .songItem.chosen{background:#f6f3ff;color:var(--accent)}
+#list .songItem svg{flex:none;width:48px;height:48px;border-radius:9px}
+#list .songItem span{white-space:normal;min-width:0;overflow-wrap:anywhere}
 #list strong{font-size:16px;display:block}
 #list small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 #list em{font-size:13px;font-style:normal;margin-left:auto;color:#76788e}
@@ -215,9 +236,11 @@ footer{font-size:13px;line-height:1.7;color:var(--muted);margin:19px 0 0;padding
  .strings{width:20px}.tabNote small{font-size:12px}.tabNote b{font-size:14px;min-width:16px}
  .stepTip{font-size:12px;margin-top:7px}
  dialog{padding:18px}
- #filters button{flex:auto;padding:8px 4px}
- #list button{gap:9px;padding:10px 5px}
- #list svg{width:39px;height:39px}
+ #filters button{flex:auto;padding:8px 3px;font-size:13px}
+ #songText{font-size:16px}
+ .fileTools{gap:10px}
+ #list .songItem{gap:9px;padding:10px 5px}
+ #list .songItem svg{width:39px;height:39px}
  #list small{font-size:12px}
  .song{max-width:100%}.track{min-width:0}.details{flex-wrap:wrap;row-gap:2px}
  .titleLine strong{white-space:normal}

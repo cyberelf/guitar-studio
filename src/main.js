@@ -1,11 +1,13 @@
-import {createElement,CircleQuestionMark,Settings,ChevronDown,Music2,CirclePlay,StepForward,Box,Hand,Minus,Plus,RotateCcw,Maximize,Minimize,Rotate3d,Gauge,Repeat,SkipBack,SkipForward,Play,Pause,Volume2,VolumeX,ListMusic,ChevronLeft,ChevronRight,X,Search,Check,AudioLines} from 'lucide';
+import {createElement,CircleQuestionMark,Settings,ChevronDown,Music2,CirclePlay,StepForward,Box,Hand,Minus,Plus,RotateCcw,Maximize,Minimize,Rotate3d,Gauge,Repeat,SkipBack,SkipForward,Play,Pause,Volume2,VolumeX,ListMusic,ChevronLeft,ChevronRight,X,Search,Check,AudioLines,Upload,Trash2} from 'lucide';
 import {songs,indexAt,left,right,matchesSong} from './music.js';
+import {parseImport,maxBytes,storageKey} from './import.js';
+import example from '../examples/song.json';
 import {createView} from './view.js';
 import {cover} from './cover.js';
 import * as sound from './audio.js';
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
-const icons={library:ListMusic,help:CircleQuestionMark,settings:Settings,down:ChevronDown,music:Music2,playCircle:CirclePlay,stepMode:StepForward,box:Box,hand:Hand,minus:Minus,plus:Plus,reset:RotateCcw,expand:Maximize,collapse:Minimize,rotate:Rotate3d,speed:Gauge,loop:Repeat,prev:SkipBack,next:SkipForward,play:Play,pause:Pause,sound:Volume2,mute:VolumeX,score:AudioLines,left:ChevronLeft,right:ChevronRight,close:X,search:Search,check:Check};
+const icons={upload:Upload,trash:Trash2,library:ListMusic,help:CircleQuestionMark,settings:Settings,down:ChevronDown,music:Music2,playCircle:CirclePlay,stepMode:StepForward,box:Box,hand:Hand,minus:Minus,plus:Plus,reset:RotateCcw,expand:Maximize,collapse:Minimize,rotate:Rotate3d,speed:Gauge,loop:Repeat,prev:SkipBack,next:SkipForward,play:Play,pause:Pause,sound:Volume2,mute:VolumeX,score:AudioLines,left:ChevronLeft,right:ChevronRight,close:X,search:Search,check:Check};
 const icon=key=>createElement(icons[key],{class:'lucide-'+key,'aria-hidden':true});
 all('[data-icon]').forEach(e=>e.replaceWith(icon(e.dataset.icon)));
 const pressed=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
@@ -15,7 +17,7 @@ const paint=e=>e.style.setProperty('--progress',e.value/e.max*100+'%');
 let noticeTimer;
 function say(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,1700)}
 let song,idx=0,beat=0,rate=1,playing=false,mode=false,loop=false,metro=false,anchor=0,queue=0,nextTick=0,epoch=0,frame=0,scheduler;
-let page=0,count=4,slot=-1,globalHands=false,volume=75;
+let page=0,count=4,globalHands=false,volume=75;
 const view=createView($('stage'));
 const current=()=>song.notes[idx];
 const seconds=()=>60/song.bpm/rate;
@@ -32,10 +34,16 @@ function updateButton(){
 }
 function sheet(){
  const visible=song.bars.slice(page,page+count);
- $('staff').innerHTML=visible.map(bar=>'<div class="measure" data-bar="'+bar.index+'"><span class="barId">'+(bar.index+1)+(bar.chord?' · '+bar.chord:'')+'</span>'+bar.seq.map(n=>{
+ $('staff').innerHTML=visible.map(bar=>'<div class="measure" data-bar="'+bar.index+'"><span class="barId"></span>'+bar.seq.map(n=>{
    const width=100/bar.seq.length;
    return '<button class="tabNote" title="'+n.name+' · '+n.string+' 弦 '+(n.fret?n.fret+' 品':'空弦')+' · '+n.duration+' 拍" aria-label="第 '+(n.index+1)+' 音，'+n.name+'，'+n.string+' 弦 '+n.fret+' 品" data-n="'+n.index+'" style="left:'+width*(n.index-bar.seq[0].index)+'%;width:'+width+'%;--row:'+(n.string-1)+'"><b>'+n.fret+'</b><small>'+n.name+'</small></button>';
   }).join('')+'</div>').join('');
+ all('.measure').forEach((el,i)=>{
+  const bar=visible[i];
+  el.querySelector('.barId').textContent=(bar.index+1)+(bar.chord?' · '+bar.chord:'');
+  el.style.minWidth=bar.seq.length*29+'px';
+ });
+ $('staff').parentElement.scrollLeft=0;
  $('backPage').disabled=page===0;$('forwardPage').disabled=page+count>=song.bars.length;highlight();
 }
 function highlight(){
@@ -45,6 +53,14 @@ function highlight(){
  }
  all('.measure').forEach(m=>m.classList.toggle('current',Number(m.dataset.bar)===bar));
  all('.tabNote').forEach(n=>{const here=Number(n.dataset.n)===idx;n.classList.toggle('active',here);n.setAttribute('aria-current',String(here))});
+ const paper=$('staff').parentElement;
+ if($('follow').checked&&paper.scrollWidth>paper.clientWidth){
+  const active=paper.querySelector('.tabNote.active');
+  if(active){
+   const bounds=paper.getBoundingClientRect(),note=active.getBoundingClientRect();
+   if(note.left<bounds.left||note.right>bounds.right)paper.scrollLeft+=note.left-bounds.left-40;
+  }
+ }
  $('position').textContent='第 '+(bar+1)+' / '+song.bars.length+' 小节';
 }
 function paginate(){
@@ -64,8 +80,8 @@ function show(i,attack=true){
  $('upcoming').textContent=upcoming?'下一音  '+upcoming.name+'  ·  '+upcoming.string+' 弦 '+(upcoming.fret?upcoming.fret+' 品':'空弦'):'已到最后一音';
  updateButton();highlight();
 }
-function load(i){
- stop();slot=i;idx=beat=page=0;song=songs[i];$('follow').checked=true;
+function load(next){
+ stop();idx=beat=page=0;song=next;$('follow').checked=true;
  $('cover').innerHTML=cover(song.art,'coverMain');$('title').textContent=song.title;$('artist').textContent=song.artist;
  $('meter').textContent=song.meter+'/'+song.unit+' 拍';$('songKey').textContent=song.key;
  $('bpm').textContent=Math.round(song.bpm*rate)+' BPM';$('seek').max=song.total;$('duration').textContent=fmt(song.seconds);
@@ -232,29 +248,120 @@ $('expand').onclick=()=>{
  $('expand').replaceChildren(icon(big?'collapse':'expand'));desc('expand',big?'退出放大':'放大练习区');
 };
 document.addEventListener('click',e=>{if(!e.target.closest('.anchor'))closeMenus()});
+const imports=new Map();
+const keyFor=s=>storageKey+JSON.stringify([s.title,s.artist]);
+function remember(s){
+ s.importKey=keyFor(s);
+ imports.set(s.importKey,s);
+}
+try{
+ for(const key of Object.keys(localStorage)){
+  if(!key.startsWith(storageKey))continue;
+  try{
+   const saved=parseImport(localStorage.getItem(key));
+   if(key===keyFor(saved))remember(saved);
+  }catch{ /* Skip an unreadable entry without losing the rest of the library. */ }
+ }
+}catch{ /* Local files may have no browser storage. */ }
+
+function removeSong(s){
+ if(!confirm('从曲谱库移除《'+s.title+'》？原文件会保留。'))return;
+ try{localStorage.removeItem(s.importKey)}
+ catch{if(!s.temporary){alert('浏览器无法移除已保存的曲目');return}}
+ imports.delete(s.importKey);
+ if(song===s)load(songs[0]);
+ library();
+}
+const exampleText=JSON.stringify(example,null,2);
+$('downloadExample').href='data:application/json;charset=utf-8,'+encodeURIComponent(exampleText);
+let candidate=null,readId=0;
+function feedback(message,error=false){
+ $('importFeedback').textContent=message;
+ $('importFeedback').classList.toggle('error',error);
+ $('addSong').disabled=!candidate;
+ $('addSong').textContent=candidate&&imports.has(keyFor(candidate))?'替换同名曲目并练习':'导入并练习';
+}
+function validateImport(){
+ ++readId;candidate=null;
+ const text=$('songText').value;
+ if(!text.trim()){feedback('');return}
+ try{
+  candidate=parseImport(text);
+  const s=candidate;
+  feedback('《'+s.title+'》 · '+s.bars.length+' 小节 · '+s.notes.length+' 音 · '+fmt(s.seconds));
+ }catch(e){feedback(e.message,true)}
+}
+$('songText').oninput=validateImport;
+$('useExample').onclick=()=>{$('songText').value=exampleText;validateImport()};
+$('chooseFile').onclick=()=>$('songFile').click();
+$('songFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value='';
+ const id=++readId;
+ candidate=null;$('songText').value='';
+ if(!/\.json$/i.test(file.name)){feedback('请选择 .json 曲谱文件',true);return}
+ if(file.size>maxBytes){feedback('曲谱不能超过 256 KiB',true);return}
+ feedback('正在读取曲谱…');
+ try{
+  const text=await file.text();
+  if(id!==readId)return;
+  $('songText').value=text;validateImport();
+  if(!text.trim())feedback('文件是空的，请选择包含曲谱的 JSON 文件',true);
+ }catch{if(id===readId)feedback('无法读取文件，请重新选择或粘贴曲谱',true)}
+};
+$('addSong').onclick=()=>{
+ if(!candidate)return;
+ const s=candidate;
+ try{localStorage.setItem(keyFor(s),$('songText').value)}
+ catch{
+  if(!confirm('浏览器无法保存曲谱。仅在本次打开期间练习？'))return;
+  s.temporary=true;
+ }
+ remember(s);load(s);
+ $('importSong').close();$('library').close();
+ $('songText').value='';validateImport();
+ say(s.temporary?'仅本次打开有效':'已加入曲谱库');
+};
 const categories=[
  ()=>true,
  s=>s.level!=='音阶',
  s=>s.level==='进阶'||s.level==='高级',
- s=>s.level==='音阶'
+ s=>s.level==='音阶',
+ s=>!!s.importKey
 ];
 let filter=0;
 function library(){
  const q=$('search').value;
  $('list').replaceChildren();
- songs.forEach((s,i)=>{
+ [...imports.values(),...songs].forEach((s,i)=>{
   if(!categories[filter](s)||!matchesSong(s,q))return;
-  const b=document.createElement('button');
-  b.innerHTML=cover(s.art,'art'+i)+'<span><strong>'+s.title+'</strong><small>'+s.artist+' · '+s.bpm+' BPM · '+fmt(s.seconds)+'</small>'+(s.focus?'<small>'+s.focus+'</small>':'')+'</span><em>'+(i===slot?'当前曲目':s.level)+'</em>';
-  b.classList.toggle('chosen',i===slot);b.onclick=()=>{load(i);$('library').close()};$('list').append(b);
+  const row=document.createElement('div'),b=document.createElement('button');
+  b.className='songItem';
+  b.innerHTML=cover(s.art,'art'+i)+'<span><strong></strong><small></small></span><em></em>';
+  b.querySelector('strong').textContent=s.title;
+  b.querySelector('small').textContent=s.artist+' · '+s.bpm+' BPM · '+fmt(s.seconds);
+  if(s.focus){
+   const focus=document.createElement('small');focus.textContent=s.focus;b.querySelector('span').append(focus);
+  }
+  b.querySelector('em').textContent=s===song?'当前曲目':s.level;
+  b.classList.toggle('chosen',s===song);b.onclick=()=>{load(s);$('library').close()};
+  row.append(b);
+  if(s.importKey){
+   const remove=document.createElement('button');
+   remove.className='icon';remove.append(icon('trash'));
+   remove.title='移除《'+s.title+'》';remove.setAttribute('aria-label',remove.title);
+   remove.onclick=()=>removeSong(s);row.append(remove);
+  }
+  $('list').append(row);
  });
- if(!$('list').children.length)$('list').textContent='没有找到曲目，试试其他关键词';
+ if(!$('list').children.length)$('list').textContent=filter===4&&!imports.size?'还没有导入曲目，点击上方「导入曲目」开始':'没有找到曲目，试试其他关键词';
 }
 $('search').oninput=library;
 const filters=all('#filters button');
 filters.forEach((b,i)=>b.onclick=()=>{filter=i;filters.forEach(o=>o.setAttribute('aria-pressed',String(o===b)));library()});
 all('[data-open]').forEach(b=>b.onclick=()=>{
  const d=$(b.dataset.open);if(playing)stop();
+ if(d.id==='importSong')validateImport();
  if(d.id==='library'){$('search').value='';filters[0].click();$('list').scrollTop=0}
  d.showModal();
 });
@@ -270,5 +377,5 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
-load(0);
+load(songs[0]);
 hands(true);

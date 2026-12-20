@@ -1,0 +1,16 @@
+{
+  "title": "山间小径",
+  "artist": "弦间",
+  "key": "C 大调",
+  "meter": "4/4",
+  "bpm": 88,
+  "level": "初级",
+  "picking": "arp",
+  "chords": ["C", "Am", "G7", "C"],
+  "bars": [
+    "C3 E3/0.5 G3/0.5 C4 E4",
+    "A2 E3 A3 C4",
+    "G2 D3 B3@3:4~i/0.5 D4~m/0.5 F4",
+    "E4 D4 C4/2"
+  ]
+}

@@ -23,7 +23,7 @@ export function unlock(){
  return Promise.resolve();
 }
 export function preload(song){
- return Promise.all([...new Set(song.notes.map(n=>n.sample))].filter(k=>!buffers.has(k)).map(decode));
+ return Promise.all([...new Set(song.notes.map(n=>n.sample))].filter(k=>samples[k]&&!buffers.has(k)).map(decode));
 }
 export function now(){return ctx?.currentTime||0}
 export function setVolume(v){
@@ -55,12 +55,13 @@ export function pluck(n,start,duration){
  let source;
  if(buf){source=ctx.createBufferSource();source.buffer=buf}
  else{
-  // A short plucked-string fallback for browsers without MP3 decoding.
+  // A short plucked-string fallback for unsampled frets or missing MP3 decoding.
   const freq=440*2**((n.pitch-69)/12), sr=ctx.sampleRate;
   const data=ctx.createBuffer(1,sr*3,sr),a=data.getChannelData(0);
   for(let i=0;i<a.length;i++){
    const t=i/sr;for(let k=1;k<8;k++)a[i]+=.42/k*Math.sin(2*Math.PI*k*freq*t)*Math.exp(-t*(2+k*.6))*Math.min(1,t*300);
   }
+  buffers.set(n.sample,data);
   source=ctx.createBufferSource();source.buffer=data;
  }
  connect(source,gain,start);source.stop(start+duration+.48);

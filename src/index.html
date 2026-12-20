@@ -84,10 +84,30 @@
  </section>
 </main>
 <dialog id="library">
- <div class="dialogTitle"><h2>曲谱库</h2><button class="close icon" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="dialogTitle"><h2>曲谱库</h2><button id="openImport" data-open="importSong"><i data-icon="upload"></i>导入曲目</button><button class="close icon" aria-label="关闭"><i data-icon="close"></i></button></div>
  <label class="search"><i data-icon="search"></i><input type="search" placeholder="搜索曲名、乐队或作者" id="search" autocomplete="off"></label>
- <div id="filters"><button aria-pressed="true">全部</button><button>乐曲</button><button>进阶及以上</button><button>音阶</button></div>
+ <div id="filters"><button aria-pressed="true">全部</button><button>乐曲</button><button>进阶及以上</button><button>音阶</button><button>已导入</button></div>
  <div id="list"></div>
+</dialog>
+<dialog id="importSong" aria-labelledby="importTitle">
+ <div class="dialogTitle"><h2 id="importTitle">导入曲目</h2><button class="close icon" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <p>选择单首 JSON 曲谱，或粘贴曲谱内容。导入的曲目保存在当前浏览器中。</p>
+ <div class="fileTools">
+  <input type="file" id="songFile" accept=".json,application/json" hidden>
+  <button id="chooseFile"><i data-icon="upload"></i>选择文件</button>
+  <button id="useExample">填入示例</button>
+  <a id="downloadExample" download="xianjian-song.json">下载模板</a>
+ </div>
+ <textarea id="songText" aria-label="JSON 曲谱内容" placeholder="将 JSON 曲谱粘贴到这里" spellcheck="false" autocapitalize="off"></textarea>
+ <details>
+  <summary>查看格式说明</summary>
+  <p>必填 <code>title</code> 曲名、<code>bars</code> 小节数组。每个字符串写一个小节，音符用空格分隔。例如 <code>"C4 D4 E4/2"</code> 共 4 拍。</p>
+  <p><code>B3@3:4~i/0.5</code> 表示 B3 音、3 弦、左手小指、右手食指、半拍。音高用 A–G 和数字，升号写 #。弦号和指法可省略，时值默认 1 拍，最小单位 0.25 拍。</p>
+  <p>弦号为 1–6，左手用 0（空弦）或 1–4（食指到小指），右手用 p、i、m、a（拇指到无名指）。</p>
+  <p>默认 4/4 拍、90 BPM。每小节须满拍。<code>picking</code> 可选 auto（自动）、arp（分解和弦）、alternate（交替拨弦）。</p>
+ </details>
+ <p id="importFeedback" role="status" aria-live="polite"></p>
+ <button id="addSong" disabled>导入并练习</button>
 </dialog>
 <dialog id="settings">
  <div class="dialogTitle"><h2>练习设置</h2><button class="close icon" aria-label="关闭"><i data-icon="close"></i></button></div>

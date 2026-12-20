@@ -31,7 +31,7 @@ export function createView(el){
  shadow.receiveShadow=false;
  const layer=el.querySelector('.labels');
  const marker=el.querySelector('.finger'),pick=el.querySelector('.pick');
- const labels=Array.from({length:15},(_,i)=>{
+ const labels=Array.from({length:20},(_,i)=>{
    const l=document.createElement('span');l.textContent=i+1;layer.append(l);return l;
  });
  let w,h,note,showHands=false,view=0,dx=0,dy=0,zoom=1,off=0,birth=-10000,prev=0,raf=0,focus=0,move=false;
@@ -98,7 +98,7 @@ export function createView(el){
   el.classList.toggle('notDefault',view!==0||w<920||Math.abs(a)>.15||Math.abs(t-.24)>.15||zoom!==1);
   const numbers=zoom*36*w/width<h*.5-58&&!full&&view!==3&&Math.abs(a)<.9&&Math.abs(t)<.77;
   const offset=showHands&&note.string>=5?8:0;
-  labels.forEach((l,i)=>place(l,(fret(i)+fret(i+1))/2,-(view===2?36:42)-.015*fret(i)-offset,-4,numbers&&(i<12||note.fret>=12)));
+  labels.forEach((l,i)=>place(l,(fret(i)+fret(i+1))/2,-(view===2?36:42)-.015*fret(i)-offset,-4,numbers&&(i<12||(i<15&&note.fret>=12)||note.fret>15)));
   place(marker,fretting,stringY(note.string,fretting),stringHeight(note,fretting),view!==3);
   const px=showHands?pluckX(note):502;
   place(pick,px,stringY(note.string,px),stringHeight(note,px),view!==2);
