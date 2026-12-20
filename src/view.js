@@ -98,7 +98,7 @@ export function createView(el){
   el.classList.toggle('notDefault',view!==0||w<920||Math.abs(a)>.15||Math.abs(t-.24)>.15||zoom!==1);
   const numbers=zoom*36*w/width<h*.5-58&&!full&&view!==3&&Math.abs(a)<.9&&Math.abs(t)<.77;
   const offset=showHands&&note.string>=5?8:0;
-  labels.forEach((l,i)=>place(l,(fret(i)+fret(i+1))/2,-(view===2?36:42)-.015*fret(i)-offset,-4,numbers&&i<12));
+  labels.forEach((l,i)=>place(l,(fret(i)+fret(i+1))/2,-(view===2?36:42)-.015*fret(i)-offset,-4,numbers&&(i<12||note.fret>=12)));
   place(marker,fretting,stringY(note.string,fretting),stringHeight(note,fretting),view!==3);
   const px=showHands?pluckX(note):502;
   place(pick,px,stringY(note.string,px),stringHeight(note,px),view!==2);

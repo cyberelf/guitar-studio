@@ -1,5 +1,5 @@
 import {createElement,CircleQuestionMark,Settings,ChevronDown,Music2,CirclePlay,StepForward,Box,Hand,Minus,Plus,RotateCcw,Maximize,Minimize,Rotate3d,Gauge,Repeat,SkipBack,SkipForward,Play,Pause,Volume2,VolumeX,ListMusic,ChevronLeft,ChevronRight,X,Search,Check,AudioLines} from 'lucide';
-import {songs,indexAt,left,right} from './music.js';
+import {songs,indexAt,left,right,matchesSong} from './music.js';
 import {createView} from './view.js';
 import {cover} from './cover.js';
 import * as sound from './audio.js';
@@ -32,7 +32,7 @@ function updateButton(){
 }
 function sheet(){
  const visible=song.bars.slice(page,page+count);
- $('staff').innerHTML=visible.map(bar=>'<div class="measure" data-bar="'+bar.index+'"><span class="barId">'+(bar.index+1)+'</span>'+bar.seq.map(n=>{
+ $('staff').innerHTML=visible.map(bar=>'<div class="measure" data-bar="'+bar.index+'"><span class="barId">'+(bar.index+1)+(bar.chord?' · '+bar.chord:'')+'</span>'+bar.seq.map(n=>{
    const width=100/bar.seq.length;
    return '<button class="tabNote" title="'+n.name+' · '+n.string+' 弦 '+(n.fret?n.fret+' 品':'空弦')+' · '+n.duration+' 拍" aria-label="第 '+(n.index+1)+' 音，'+n.name+'，'+n.string+' 弦 '+n.fret+' 品" data-n="'+n.index+'" style="left:'+width*(n.index-bar.seq[0].index)+'%;width:'+width+'%;--row:'+(n.string-1)+'"><b>'+n.fret+'</b><small>'+n.name+'</small></button>';
   }).join('')+'</div>').join('');
@@ -67,8 +67,8 @@ function show(i,attack=true){
 function load(i){
  stop();slot=i;idx=beat=page=0;song=songs[i];$('follow').checked=true;
  $('cover').innerHTML=cover(song.art,'coverMain');$('title').textContent=song.title;$('artist').textContent=song.artist;
- $('meter').textContent=song.meter+'/4 拍';$('songKey').textContent=song.key;
- $('bpm').textContent=song.bpm+' BPM';$('seek').max=song.total;$('duration').textContent=fmt(song.seconds);
+ $('meter').textContent=song.meter+'/'+song.unit+' 拍';$('songKey').textContent=song.key;
+ $('bpm').textContent=Math.round(song.bpm*rate)+' BPM';$('seek').max=song.total;$('duration').textContent=fmt(song.seconds);
  paginate();show(0,false);track();view.reset();document.title=song.title+' · 弦间 3D 吉他练习室';
 }
 function stop(){
@@ -232,14 +232,20 @@ $('expand').onclick=()=>{
  $('expand').replaceChildren(icon(big?'collapse':'expand'));desc('expand',big?'退出放大':'放大练习区');
 };
 document.addEventListener('click',e=>{if(!e.target.closest('.anchor'))closeMenus()});
+const categories=[
+ ()=>true,
+ s=>s.level!=='音阶',
+ s=>s.level==='进阶'||s.level==='高级',
+ s=>s.level==='音阶'
+];
 let filter=0;
 function library(){
- const q=$('search').value.trim().toLowerCase();
+ const q=$('search').value;
  $('list').replaceChildren();
  songs.forEach((s,i)=>{
-  if(filter&&filter!==(s.level==='音阶'?2:1)||!(s.title+s.artist+s.key).toLowerCase().includes(q))return;
+  if(!categories[filter](s)||!matchesSong(s,q))return;
   const b=document.createElement('button');
-  b.innerHTML=cover(s.art,'art'+i)+'<span><strong>'+s.title+'</strong><small>'+s.artist+' · '+s.bpm+' BPM · '+fmt(s.seconds)+'</small></span><em>'+(i===slot?'当前曲目':s.level)+'</em>';
+  b.innerHTML=cover(s.art,'art'+i)+'<span><strong>'+s.title+'</strong><small>'+s.artist+' · '+s.bpm+' BPM · '+fmt(s.seconds)+'</small>'+(s.focus?'<small>'+s.focus+'</small>':'')+'</span><em>'+(i===slot?'当前曲目':s.level)+'</em>';
   b.classList.toggle('chosen',i===slot);b.onclick=()=>{load(i);$('library').close()};$('list').append(b);
  });
  if(!$('list').children.length)$('list').textContent='没有找到曲目，试试其他关键词';

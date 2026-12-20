@@ -157,7 +157,8 @@ dialog::backdrop{background:#1a153c59;backdrop-filter:blur(4px)}
 #list{overflow-y:auto;max-height:49vh}
 #list button{width:100%;text-align:left;padding:10px;gap:13px;border-radius:12px;justify-content:flex-start}
 #list button:hover,#list button.chosen{background:#f6f3ff;color:var(--accent)}
-#list svg{width:48px;height:48px;border-radius:9px}
+#list svg{flex:none;width:48px;height:48px;border-radius:9px}
+#list button span{white-space:normal;min-width:0}
 #list strong{font-size:16px;display:block}
 #list small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 #list em{font-size:13px;font-style:normal;margin-left:auto;color:#76788e}
@@ -214,6 +215,12 @@ footer{font-size:13px;line-height:1.7;color:var(--muted);margin:19px 0 0;padding
  .strings{width:20px}.tabNote small{font-size:12px}.tabNote b{font-size:14px;min-width:16px}
  .stepTip{font-size:12px;margin-top:7px}
  dialog{padding:18px}
+ #filters button{flex:auto;padding:8px 4px}
+ #list button{gap:9px;padding:10px 5px}
+ #list svg{width:39px;height:39px}
+ #list small{font-size:12px}
+ .song{max-width:100%}.track{min-width:0}.details{flex-wrap:wrap;row-gap:2px}
+ .titleLine strong{white-space:normal}
 }
 @media(max-width:375px){
  .sheetTop .sep,.hints .sep,.tools #speed svg:first-child{display:none}
